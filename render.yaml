@@ -1,0 +1,6 @@
+services:
+  - type: web
+    runtime: static
+    name: vania-colours
+    branch: main
+    staticPublishPath: .
