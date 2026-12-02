@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Portal — Vania Colours</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .admin-shell { max-width: 960px; margin: 2.5rem auto; padding: 0 1rem 4rem; }
+    .admin-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.25rem; }
+    .field { display: grid; gap: 0.4rem; margin-bottom: 1rem; }
+    .field label { font-size: 0.84rem; font-weight: 700; color: var(--gold); }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 0.72rem 0.9rem; border-radius: 10px;
+      border: 1px solid var(--border-subtle); background: var(--bg); color: var(--text);
+      font: inherit;
+    }
+    .field textarea { min-height: 86px; resize: vertical; }
+    .admin-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .admin-tab { padding: 0.55rem 1rem; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-muted); cursor: pointer; font-weight: 600; }
+    .admin-tab.active { background: var(--gold); color: #0a0c08; border-color: var(--gold); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 1rem; background: var(--bg); border: 1px solid var(--border-subtle); border-radius: 10px; margin-bottom: 0.65rem; }
+    .status-msg { font-size: 0.88rem; color: #4ade80; margin-left: 0.75rem; }
+  </style>
+</head>
+<body>
+  <div class="rasta-bar" aria-hidden="true"></div>
+
+  <div class="admin-shell">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+      <div>
+        <div class="eyebrow"><span class="rasta-dots"><i></i><i></i><i></i></span> Private Portal</div>
+        <h1>Vania Colours Admin</h1>
+      </div>
+      <div style="display:flex; gap:0.65rem;">
+        <a class="btn btn-outline btn-sm" href="index.html">View Live Site ↗</a>
+        <button class="btn btn-outline btn-sm" id="logoutBtn" style="display:none;">Lock Portal</button>
+      </div>
+    </div>
+
+    <!-- Login Gate -->
+    <div class="admin-card" id="loginCard">
+      <h2 style="margin-bottom:0.5rem;">Sign In</h2>
+      <p style="color:var(--text-muted); margin-top:0;">Enter your management passcode to edit sections, upload videos, or update gallery &amp; music.</p>
+      <div class="field" style="max-width:360px; margin-top:1rem;">
+        <label for="passInput">Passcode</label>
+        <input id="passInput" type="password" placeholder="Enter passcode" />
+      </div>
+      <button class="btn btn-gold" id="loginBtn">Unlock Admin</button>
+      <span id="loginErr" style="color:#f87171; margin-left:0.75rem; font-size:0.88rem;"></span>
+    </div>
+
+    <!-- Admin Workspace -->
+    <div id="adminBody" style="display:none;">
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-panel="p-videos">Live Videos</button>
+        <button class="admin-tab" data-panel="p-music">Music &amp; Releases</button>
+        <button class="admin-tab" data-panel="p-gallery">Gallery &amp; Flyers</button>
+        <button class="admin-tab" data-panel="p-text">Hero, Press &amp; Bookings</button>
+        <button class="admin-tab" data-panel="p-publish">Publish / Export</button>
+      </div>
+
+      <!-- Videos -->
+      <div class="panel active" id="p-videos">
+        <div class="admin-card">
+          <h3>Add Live Performance Video</h3>
+          <p style="color:var(--text-muted); font-size:0.88rem;">Paste a YouTube link or upload an MP4/WebM video file for the Live Performance section.</p>
+          <div class="grid-2">
+            <div class="field">
+              <label>Video Title</label>
+              <input id="vidTitle" placeholder="e.g. Rastafest 2026 Live Medley" />
+            </div>
+            <div class="field">
+              <label>YouTube URL</label>
+              <input id="vidUrl" placeholder="https://www.youtube.com/watch?v=..." />
+            </div>
+          </div>
+          <div class="field">
+            <label>Or Upload Video File (MP4 / WebM)</label>
+            <input id="vidFile" type="file" accept="video/mp4,video/webm,video/*" />
+          </div>
+          <button class="btn btn-gold btn-sm" id="addVideoBtn">Add Video</button>
+        </div>
+        <div class="admin-card">
+          <h3>Current Videos</h3>
+          <div id="adminVideoList"></div>
+        </div>
+      </div>
+
+      <!-- Music -->
+      <div class="panel" id="p-music">
+        <div class="admin-card">
+          <h3>Add Release / Single</h3>
+          <div class="grid-2">
+            <div class="field"><label>Track / EP Title</label><input id="relTitle" placeholder="e.g. Rasta Pickney" /></div>
+            <div class="field"><label>Tag</label><input id="relTag" placeholder="Single / EP / 2026" /></div>
+          </div>
+          <div class="field"><label>Description</label><input id="relDesc" placeholder="Short description of the track" /></div>
+          <button class="btn btn-gold btn-sm" id="addReleaseBtn">Add Release</button>
+        </div>
+        <div class="admin-card">
+          <h3>Current Releases</h3>
+          <div id="adminReleaseList"></div>
+        </div>
+      </div>
+
+      <!-- Gallery -->
+      <div class="panel" id="p-gallery">
+        <div class="admin-card">
+          <h3>Upload Photo / Flyer to Gallery</h3>
+          <div class="grid-2">
+            <div class="field"><label>Caption</label><input id="galCap" placeholder="e.g. Kingston Live Showcase" /></div>
+            <div class="field"><label>Image URL (or upload below)</label><input id="galUrl" placeholder="https://... or assets/..." /></div>
+          </div>
+          <div class="field"><label>Upload Image</label><input id="galFile" type="file" accept="image/*" /></div>
+          <button class="btn btn-gold btn-sm" id="addGalleryBtn">Add to Gallery</button>
+        </div>
+        <div class="admin-card">
+          <h3>Current Gallery Items</h3>
+          <div id="adminGalleryList"></div>
+        </div>
+      </div>
+
+      <!-- Text & Bookings -->
+      <div class="panel" id="p-text">
+        <div class="admin-card">
+          <h3>Hero, Gleaner Quote &amp; Bookings</h3>
+          <div class="field"><label>Hero Subtitle</label><textarea id="editHeroSub"></textarea></div>
+          <div class="field"><label>Gleaner Pull Quote</label><textarea id="editQuote"></textarea></div>
+          <div class="grid-2">
+            <div class="field"><label>Official Booking Portal URL</label><input id="editBookUrl" /></div>
+            <div class="field"><label>Booking Phone / WhatsApp</label><input id="editPhone" /></div>
+          </div>
+          <button class="btn btn-gold btn-sm" id="saveTextBtn">Save Text Changes</button>
+          <span class="status-msg" id="textSavedMsg"></span>
+        </div>
+      </div>
+
+      <!-- Publish -->
+      <div class="panel" id="p-publish">
+        <div class="admin-card">
+          <h3>Publish &amp; Backup</h3>
+          <p style="color:var(--text-muted);">Changes saved here update your browser preview immediately. To publish globally to all visitors on Render, download <code>vania-content.json</code> and commit it, or connect a GitHub token below to push directly to <code>main</code>.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
+            <button class="btn btn-gold btn-sm" id="exportJsonBtn">Download vania-content.json</button>
+            <button class="btn btn-outline btn-sm" id="resetDraftBtn">Reset Local Draft</button>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>GitHub Repo (owner/repo)</label><input id="ghRepo" value="KushLabs-6/vania-colours-website" /></div>
+            <div class="field"><label>GitHub Personal Access Token (optional)</label><input id="ghToken" type="password" placeholder="ghp_..." /></div>
+          </div>
+          <button class="btn btn-green btn-sm" id="ghPushBtn">Publish Directly to GitHub &amp; Render</button>
+          <span class="status-msg" id="pubMsg"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      const PASS_HASH = "e6c3dd630428fd54834172b8fd2735fed9416da48968e20e0011c36e2b2f8e01"; // Vania2026!
+      async function sha256(str) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      const loginCard = document.getElementById("loginCard");
+      const adminBody = document.getElementById("adminBody");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const passInput = document.getElementById("passInput");
+      const loginErr = document.getElementById("loginErr");
+
+      function unlock() {
+        sessionStorage.setItem("vc_admin", "1");
+        loginCard.style.display = "none";
+        adminBody.style.display = "block";
+        logoutBtn.style.display = "inline-flex";
+        renderAdmin();
+      }
+
+      if (sessionStorage.getItem("vc_admin") === "1") unlock();
+
+      document.getElementById("loginBtn").addEventListener("click", async () => {
+        const val = passInput.value.trim();
+        if (val === "Vania2026!" || (await sha256(val)) === PASS_HASH) {
+          unlock();
+        } else {
+          loginErr.textContent = "Invalid passcode.";
+        }
+      });
+
+      logoutBtn.addEventListener("click", () => {
+        sessionStorage.removeItem("vc_admin");
+        location.reload();
+      });
+
+      document.querySelectorAll(".admin-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("active"));
+          document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+          tab.classList.add("active");
+          document.getElementById(tab.dataset.panel).classList.add("active");
+        });
+      });
+
+      function toEmbed(url) {
+        try {
+          const u = new URL(url);
+          if (u.hostname.includes("youtu.be")) return "https://www.youtube.com/embed/" + u.pathname.slice(1);
+          const v = u.searchParams.get("v");
+          if (v) return "https://www.youtube.com/embed/" + v;
+        } catch (_) {}
+        return url;
+      }
+
+      function renderAdmin() {
+        const data = window.VC_CMS.load();
+        document.getElementById("editHeroSub").value = data.heroSub || "";
+        document.getElementById("editQuote").value = data.quote || "";
+        document.getElementById("editBookUrl").value = data.bookUrl || "";
+        document.getElementById("editPhone").value = data.phone || "";
+
+        const vList = document.getElementById("adminVideoList");
+        vList.innerHTML = (data.videos || []).map((v, i) => `
+          <div class="item-row">
+            <div><strong>${v.title}</strong><div style="font-size:0.8rem;color:var(--text-muted)">${v.type === "file" ? "Uploaded Video" : v.url}</div></div>
+            <button class="btn btn-outline btn-sm" onclick="vcDel('videos', ${i})">Remove</button>
+          </div>`).join("");
+
+        const rList = document.getElementById("adminReleaseList");
+        rList.innerHTML = (data.releases || []).map((r, i) => `
+          <div class="item-row">
+            <div><strong>${r.title} (${r.tag})</strong><div style="font-size:0.8rem;color:var(--text-muted)">${r.desc}</div></div>
+            <button class="btn btn-outline btn-sm" onclick="vcDel('releases', ${i})">Remove</button>
+          </div>`).join("");
+
+        const gList = document.getElementById("adminGalleryList");
+        gList.innerHTML = (data.gallery || []).map((g, i) => `
+          <div class="item-row">
+            <div><strong>${g.cap}</strong><div style="font-size:0.8rem;color:var(--text-muted)">${g.src.slice(0, 60)}</div></div>
+            <button class="btn btn-outline btn-sm" onclick="vcDel('gallery', ${i})">Remove</button>
+          </div>`).join("");
+      }
+
+      window.vcDel = function (key, idx) {
+        const data = window.VC_CMS.load();
+        data[key].splice(idx, 1);
+        window.VC_CMS.save(data);
+        renderAdmin();
+      };
+
+      document.getElementById("addVideoBtn").addEventListener("click", () => {
+        const title = document.getElementById("vidTitle").value.trim() || "Live Performance";
+        const url = document.getElementById("vidUrl").value.trim();
+        const file = document.getElementById("vidFile").files[0];
+        const data = window.VC_CMS.load();
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            data.videos.unshift({ title, url: reader.result, type: "file" });
+            window.VC_CMS.save(data);
+            renderAdmin();
+          };
+          reader.readAsDataURL(file);
+        } else if (url) {
+          data.videos.unshift({ title, url: toEmbed(url), type: "youtube" });
+          window.VC_CMS.save(data);
+          renderAdmin();
+        }
+      });
+
+      document.getElementById("addReleaseBtn").addEventListener("click", () => {
+        const title = document.getElementById("relTitle").value.trim();
+        if (!title) return;
+        const data = window.VC_CMS.load();
+        data.releases.unshift({
+          title,
+          tag: document.getElementById("relTag").value.trim() || "Single",
+          desc: document.getElementById("relDesc").value.trim() || ""
+        });
+        window.VC_CMS.save(data);
+        renderAdmin();
+      });
+
+      document.getElementById("addGalleryBtn").addEventListener("click", () => {
+        const cap = document.getElementById("galCap").value.trim() || "Vania Colours";
+        const url = document.getElementById("galUrl").value.trim();
+        const file = document.getElementById("galFile").files[0];
+        const data = window.VC_CMS.load();
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            data.gallery.unshift({ src: reader.result, cap });
+            window.VC_CMS.save(data);
+            renderAdmin();
+          };
+          reader.readAsDataURL(file);
+        } else if (url) {
+          data.gallery.unshift({ src: url, cap });
+          window.VC_CMS.save(data);
+          renderAdmin();
+        }
+      });
+
+      document.getElementById("saveTextBtn").addEventListener("click", () => {
+        const data = window.VC_CMS.load();
+        data.heroSub = document.getElementById("editHeroSub").value;
+        data.quote = document.getElementById("editQuote").value;
+        data.bookUrl = document.getElementById("editBookUrl").value;
+        data.phone = document.getElementById("editPhone").value;
+        window.VC_CMS.save(data);
+        document.getElementById("textSavedMsg").textContent = "Saved!";
+      });
+
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(window.VC_CMS.load(), null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "vania-content.json";
+        a.click();
+      });
+
+      document.getElementById("resetDraftBtn").addEventListener("click", () => {
+        localStorage.removeItem("vc_cms_data");
+        renderAdmin();
+      });
+
+      document.getElementById("ghPushBtn").addEventListener("click", async () => {
+        const repo = document.getElementById("ghRepo").value.trim();
+        const token = document.getElementById("ghToken").value.trim();
+        const msg = document.getElementById("pubMsg");
+        if (!repo || !token) { msg.textContent = "Enter repo and GitHub token."; return; }
+        msg.textContent = "Publishing...";
+        try {
+          const api = `https://api.github.com/repos/${repo}/contents/vania-content.json`;
+          let sha;
+          const getRes = await fetch(api, { headers: { Authorization: `Bearer ${token}` } });
+          if (getRes.ok) sha = (await getRes.json()).sha;
+          const content = btoa(unescape(encodeURIComponent(JSON.stringify(window.VC_CMS.load(), null, 2))));
+          const putRes = await fetch(api, {
+            method: "PUT",
+            headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ message: "Update content via /admin", content, ...(sha ? { sha } : {}) })
+          });
+          msg.textContent = putRes.ok ? "Published! Render will redeploy." : "GitHub error " + putRes.status;
+        } catch (e) {
+          msg.textContent = "Failed: " + e.message;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

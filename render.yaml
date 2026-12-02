@@ -4,3 +4,10 @@ services:
     name: vania-colours
     branch: main
     staticPublishPath: .
+    routes:
+      - type: rewrite
+        source: /admin
+        destination: /admin.html
+      - type: rewrite
+        source: /epk
+        destination: /epk.html
