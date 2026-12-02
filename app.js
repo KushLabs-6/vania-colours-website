@@ -15,14 +15,12 @@ window.VC_CMS = {
       { title: "Vania Colours × Gem Shadow", tag: "Collab", desc: "Elite international combination single & video premiere recorded in Canada." }
     ],
     gallery: [
-      { src: "assets/vania-portrait-1.jpg", cap: "Vania Colours — Press Portrait" },
-      { src: "assets/vania-portrait-2.jpg", cap: "The ReggaeQueen" },
-      { src: "assets/canada-tour.png", cap: "Canadian Promotional Tour" },
-      { src: "assets/dubplates.jpg", cap: "Custom Dubplates & Specials" },
-      { src: "assets/global-impact.jpg", cap: "Global Run PAC — Cultural Ambassador" },
-      { src: "assets/vania-portrait-3.jpg", cap: "Editorial Feature" },
-      { src: "assets/vania-portrait-4.jpg", cap: "Roots & Culture" },
-      { src: "assets/epk-sheet.jpg", cap: "Official EPK One-Sheet" }
+      { src: "assets/vania-portrait-1.jpg", cap: "Live Stage Performance" },
+      { src: "assets/canada-tour.png", cap: "Canada Tour 2026" },
+      { src: "assets/dubplates.jpg", cap: "Custom Dubplates" },
+      { src: "assets/global-impact.jpg", cap: "Global Run PAC" },
+      { src: "assets/epk-sheet.jpg", cap: "Official EPK Sheet" },
+      { src: "assets/gleaner-feature.jpg", cap: "The Jamaica Gleaner" }
     ]
   },
   load() {
