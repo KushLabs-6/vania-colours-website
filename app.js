@@ -1,14 +1,36 @@
 window.VC_CMS = {
   defaults: {
+    heroEyebrow: "Roots Music · Real Vibes · Global Impact",
+    heroAccent: "\"The ReggaeQueen\"",
     heroSub: "Jamaican conscious roots-rock reggae singer, songwriter, cultural ambassador, and philanthropist. Hailing from Kingston 17, Jamaica, Vania carries messages of spiritual clarity, universal love, and unshakeable purpose.",
+    stats: [
+      { title: "Kingston 17, JA", sub: "Conscious roots heritage" },
+      { title: "Brazil & Canada", sub: "International tours" },
+      { title: "Jamaica Gleaner", sub: "2026 Press Feature" }
+    ],
+    pressEyebrow: "The Jamaica Gleaner · July 20, 2026",
+    pressTitle: "Standing Firm: Principles Powered by Purpose",
     quote: "\"My mission has never changed. I create music that heals, uplifts and reminds people of who they are and where they come from.\"",
+    pressBody: "Featured in The Jamaica Gleaner, Vania Colours speaks on her unwavering dedication to conscious roots reggae, community upliftment through People's Progressive Philanthropists (P.P.P.), and her empowering single Rasta Pickney.",
+    pressUrl: "https://jamaica-gleaner.com/article/news/20260720/vania-colours-standing-firm-principles-powered-purpose",
+    musicTitle: "Stream Vania Colours",
+    musicSub: "Stream her conscious roots singles, collaborations, and live-band anthems on all major platforms.",
+    bookTitle: "Bookings, Tours & Dubplates",
+    bookDesc: "For festival bookings, live-band shows, international tours, media interviews, and custom dubplates, book through Brand Jamaica Ambassadors or direct management.",
     bookUrl: "https://brand-jamaica-ambassadors.onrender.com/vania-colours",
+    bookEmail1: "brandjamaicaambassadors@gmail.com",
+    bookEmail2: "vaniaisaac71@gmail.com",
     phone: "+1 (876) 235-6884",
     videos: [
       { title: "Vania Colours Live Performance", url: "https://www.youtube.com/embed/DrdhpPWWPqo", type: "youtube" }
     ],
+    tours: [
+      { tag: "Canada Tour 2026", title: "Rastafest & CP24", desc: "Headlined the 33rd Anniversary of Rastafest (Toronto), featured on CP24 Breaking News, Jamaica Day Cambridge, and Radio Western 94.9 FM." },
+      { tag: "South America", title: "Brazil w/ The Gladiators", desc: "Two national tours across Brazil (2013 & 2014) with The Gladiators, plus shared stages with Sizzla, Luciano & John Holt." },
+      { tag: "Kingston, Jamaica", title: "Culture Works Headline", desc: "Mainstage headline performance for Season 1 of the live roots showcase at Skyline Levels, Kingston." }
+    ],
     releases: [
-      { title: "Rasta Pickney", tag: "Featured Single", desc: "Empowering anthem for the next generation & heritage, inspired by Bob Marley's \"War\"." },
+      { title: "Rasta Pickney", tag: "Featured", desc: "Empowering anthem for the next generation & heritage, inspired by Bob Marley's \"War\"." },
       { title: "Principles & Orders", tag: "Single", desc: "Featured on the Flashover Riddim (Anaves Music & Sabolius)." },
       { title: "Reggae Neva Gon Stop (EP)", tag: "EP", desc: "Produced under Clean Way Records™ — authentic live roots-rock reggae." },
       { title: "No Love & Life is a Struggle (2026 Drops)", tag: "2026", desc: "Conscious tracks speaking to truth, social equity, survival, and faith." },
@@ -21,6 +43,34 @@ window.VC_CMS = {
       { src: "assets/global-impact.jpg", cap: "Global Run PAC" },
       { src: "assets/epk-sheet.jpg", cap: "Official EPK Sheet" },
       { src: "assets/gleaner-feature.jpg", cap: "The Jamaica Gleaner" }
+    ],
+    epkBios: [
+      "Vania Colours, widely celebrated as \"The ReggaeQueen,\" is a powerhouse Jamaican reggae singer, songwriter, and dynamic stage performer. Hailing from Kingston 17, Jamaica, her music pulses with the authentic heartbeat of live roots-rock reggae—carrying powerful messages of spiritual clarity, universal love, social resilience, and independent strength.",
+      "Vania has shared stages with legendary reggae icons including Sizzla, Luciano, and John Holt. Rooted in faith, culture, and conscious lyricism, she continues to solidify her place as a leading global voice for Rastafarian music—captivating international audiences with fiery vocals and commanding stage presence."
+    ],
+    epkDisco: [
+      { lead: "Rasta Pickney (Single)", body: "Empowering anthem for the next generation and heritage, inspired by Bob Marley's \"War\"." },
+      { lead: "Principles & Orders (Single)", body: "Featured on the Flashover Riddim (Anaves Music & Sabolius)." },
+      { lead: "Reggae Neva Gon Stop (EP)", body: "Produced under Clean Way Records™." },
+      { lead: "No Love (2026 Single)", body: "Conscious track speaking to truth, social equity, and emotional transparency." },
+      { lead: "Life is a Struggle (2026 Single)", body: "Deep roots-rock reality anthem of survival and faith." },
+      { lead: "Vania Colours × Gem Shadow", body: "International combination single & video premiere recorded in Canada." },
+      { lead: "Upcoming Projects", body: "New singles with Trilla Music, Life Inspire Life Production, and Blunt Life Promotion." }
+    ],
+    epkTours: [
+      { lead: "Rastafest 2026 Headline (Toronto)", body: "Headlined the 33rd Anniversary of the iconic festival." },
+      { lead: "CP24 Television Feature (Toronto)", body: "Featured on CP24 Breaking News for a full week." },
+      { lead: "Jamaica Day Celebrations (Cambridge)", body: "Special guest with Gem Shadow on the main stage." },
+      { lead: "Radio Western 94.9 FM & RootsReggaeRadio.Live", body: "Live interviews and in-studio features." },
+      { lead: "Soul Kitchen Studios", body: "Media interview with John Kitchen." },
+      { lead: "Brazil National Tours (2013 & 2014)", body: "Two major national tours across South America with The Gladiators." },
+      { lead: "Culture Works Headline (Kingston, JA)", body: "Mainstage Season 1 at Skyline Levels." }
+    ],
+    epkPhilan: [
+      { lead: "Global Run PAC", body: "Official Cultural Ambassador & Featured Artist for Pan-African Women's Day." },
+      { lead: "People's Progressive Philanthropists (P.P.P.)", body: "Director & advocate for community upliftment and cultural development." },
+      { lead: "Come Unity Campaign Benefit Concert", body: "With Flip That Script Foundation at Cavaliers Primary School." },
+      { lead: "Randolph Lopez School of Hope", body: "Bringing music and joy to children with intellectual disabilities in Kingston." }
     ]
   },
   load() {
@@ -44,37 +94,113 @@ document.addEventListener("DOMContentLoaded", async () => {
   } catch (_) {}
 
   const cms = window.VC_CMS.load();
-  const heroSubEl = document.querySelector(".hero-sub");
-  if (heroSubEl && document.getElementById("music") && cms.heroSub) heroSubEl.textContent = cms.heroSub;
-  const quoteEl = document.querySelector(".quote-block");
-  if (quoteEl && document.getElementById("press") && cms.quote) quoteEl.textContent = cms.quote;
 
-  const relList = document.querySelector(".release-list");
-  if (relList && cms.releases) {
-    relList.innerHTML = cms.releases.map((r, i) => `
-      <div class="release-item">
-        <div><strong>${r.title}</strong><p>${r.desc}</p></div>
-        <span class="tag ${i % 3 === 0 ? "tag-gold" : i % 3 === 1 ? "tag-green" : "tag-red"}">${r.tag}</span>
-      </div>`).join("");
-  }
+  if (document.getElementById("music")) {
+    const heroEyebrow = document.querySelector(".hero .eyebrow");
+    if (heroEyebrow && cms.heroEyebrow) heroEyebrow.innerHTML = `<span class="rasta-dots"><i></i><i></i><i></i></span> ${cms.heroEyebrow}`;
+    const heroAccent = document.querySelector(".hero h1 .accent");
+    if (heroAccent && cms.heroAccent) heroAccent.textContent = cms.heroAccent;
+    const heroSub = document.querySelector(".hero .hero-sub");
+    if (heroSub && cms.heroSub) heroSub.textContent = cms.heroSub;
+    const statsEl = document.querySelector(".hero-stats");
+    if (statsEl && cms.stats) {
+      statsEl.innerHTML = cms.stats.map(s => `<div class="stat"><strong>${s.title}</strong><span>${s.sub}</span></div>`).join("");
+    }
 
-  const vidShell = document.querySelector(".video-shell");
-  if (vidShell && cms.videos && cms.videos.length) {
-    const v = cms.videos[0];
-    if (v.type === "file") {
-      vidShell.innerHTML = `<video src="${v.url}" controls style="width:100%;height:100%;object-fit:cover;"></video>`;
-    } else {
-      vidShell.innerHTML = `<iframe src="${v.url}" title="${v.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+    const press = document.getElementById("press");
+    if (press) {
+      const pe = press.querySelector(".eyebrow");
+      if (pe && cms.pressEyebrow) pe.innerHTML = `<span class="rasta-dots"><i></i><i></i><i></i></span> ${cms.pressEyebrow}`;
+      const pt = press.querySelector("h2");
+      if (pt && cms.pressTitle) pt.textContent = cms.pressTitle;
+      const pq = press.querySelector(".quote-block");
+      if (pq && cms.quote) pq.textContent = cms.quote;
+      const pb = press.querySelector("p");
+      if (pb && cms.pressBody) pb.textContent = cms.pressBody;
+      const pa = press.querySelector("a.btn-gold");
+      if (pa && cms.pressUrl) pa.href = cms.pressUrl;
+    }
+
+    const musicSec = document.getElementById("music");
+    if (musicSec) {
+      const mt = musicSec.querySelector("h2");
+      if (mt && cms.musicTitle) mt.textContent = cms.musicTitle;
+      const ms = musicSec.querySelector(".section-head p");
+      if (ms && cms.musicSub) ms.textContent = cms.musicSub;
+    }
+
+    const relList = document.querySelector(".release-list");
+    if (relList && cms.releases) {
+      relList.innerHTML = cms.releases.map((r, i) => `
+        <div class="release-item">
+          <div><strong>${r.title}</strong><p>${r.desc}</p></div>
+          <span class="tag ${i % 3 === 0 ? "tag-gold" : i % 3 === 1 ? "tag-green" : "tag-red"}">${r.tag}</span>
+        </div>`).join("");
+    }
+
+    const vidShell = document.querySelector(".video-shell");
+    if (vidShell && cms.videos && cms.videos.length) {
+      const v = cms.videos[0];
+      vidShell.innerHTML = v.type === "file"
+        ? `<video src="${v.url}" controls style="width:100%;height:100%;object-fit:cover;"></video>`
+        : `<iframe src="${v.url}" title="${v.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+    }
+
+    const liveGrid = document.querySelector("#live .grid-3");
+    if (liveGrid && cms.tours) {
+      liveGrid.innerHTML = cms.tours.map((t, i) => `
+        <div class="card">
+          <span class="tag ${i % 3 === 0 ? "tag-gold" : i % 3 === 1 ? "tag-green" : "tag-red"}">${t.tag}</span>
+          <h3 style="margin-top:0.65rem;">${t.title}</h3>
+          <p style="color:var(--text-muted);margin-bottom:0;font-size:0.9rem;">${t.desc}</p>
+        </div>`).join("");
+    }
+
+    const galGrid = document.querySelector(".gallery-grid");
+    if (galGrid && cms.gallery) {
+      galGrid.innerHTML = cms.gallery.map(g => `
+        <div class="gallery-item" data-lightbox="${g.src}">
+          <img src="${g.src}" alt="${g.cap}" loading="lazy" />
+          <div class="gallery-cap">${g.cap}</div>
+        </div>`).join("");
+    }
+
+    const bookSec = document.getElementById("bookings");
+    if (bookSec) {
+      const bt = bookSec.querySelector("h2");
+      if (bt && cms.bookTitle) bt.textContent = cms.bookTitle;
+      const bd = bookSec.querySelector("p");
+      if (bd && cms.bookDesc) bd.textContent = cms.bookDesc;
     }
   }
 
-  const galGrid = document.querySelector(".gallery-grid");
-  if (galGrid && cms.gallery) {
-    galGrid.innerHTML = cms.gallery.map(g => `
-      <div class="gallery-item" data-lightbox="${g.src}">
-        <img src="${g.src}" alt="${g.cap}" loading="lazy" />
-        <div class="gallery-cap">${g.cap}</div>
-      </div>`).join("");
+  // Hydrate EPK if on epk.html
+  const bioPaper = document.querySelector(".bio-paper");
+  if (bioPaper && cms.epkBios) {
+    const quote = bioPaper.querySelector(".quote-block");
+    const attr = bioPaper.querySelector("p:last-of-type");
+    const tag = bioPaper.querySelector(".tag");
+    bioPaper.innerHTML = "";
+    if (tag) bioPaper.appendChild(tag);
+    cms.epkBios.forEach(txt => {
+      const p = document.createElement("p");
+      p.textContent = txt;
+      bioPaper.appendChild(p);
+    });
+    if (quote) {
+      if (cms.quote) quote.textContent = cms.quote;
+      bioPaper.appendChild(quote);
+    }
+    if (attr) bioPaper.appendChild(attr);
+
+    const epkLists = document.querySelectorAll(".epk-list");
+    const keys = ["epkDisco", "epkTours", "epkPhilan"];
+    epkLists.forEach((ul, idx) => {
+      const arr = cms[keys[idx]];
+      if (arr) {
+        ul.innerHTML = arr.map(it => `<li><strong>${it.lead}</strong> — ${it.body}</li>`).join("");
+      }
+    });
   }
 
   const menuBtn = document.getElementById("menuBtn");
