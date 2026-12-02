@@ -1,6 +1,6 @@
 window.VC_CMS = {
   defaults: {
-    heroSub: "Jamaican conscious roots-rock reggae singer, songwriter, cultural ambassador, and philanthropist. Hailing from Kingston 17 & St. Catherine, Vania carries messages of spiritual clarity, universal love, and unshakeable purpose.",
+    heroSub: "Jamaican conscious roots-rock reggae singer, songwriter, cultural ambassador, and philanthropist. Hailing from Kingston 17, Jamaica, Vania carries messages of spiritual clarity, universal love, and unshakeable purpose.",
     quote: "\"My mission has never changed. I create music that heals, uplifts and reminds people of who they are and where they come from.\"",
     bookUrl: "https://brand-jamaica-ambassadors.onrender.com/vania-colours",
     phone: "+1 (876) 235-6884",
