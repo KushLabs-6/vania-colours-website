@@ -52,7 +52,10 @@
       <p style="color:var(--text-muted); margin-top:0; font-size:0.9rem;">Unlock to add, edit, or delete text, videos, music, and gallery items in every section.</p>
       <div class="field" style="margin-top:1rem;">
         <label for="passInput">Password</label>
-        <input id="passInput" type="password" placeholder="Enter password" autocomplete="current-password" />
+        <div style="display:flex;gap:0.5rem;">
+          <input id="passInput" type="password" placeholder="Enter password" autocomplete="current-password" />
+          <button class="btn btn-outline btn-sm" type="button" id="togglePassBtn">Show</button>
+        </div>
       </div>
       <button class="btn btn-gold" id="loginBtn">Unlock</button>
       <span id="loginErr" style="color:#f87171; margin-left:0.75rem; font-size:0.86rem;"></span>
@@ -240,18 +243,18 @@
   <script src="app.js"></script>
   <script>
     (function () {
-      const PASS_HASH = "e2bc972706f9e348c600b0f773d5e5f6e86b0f80a1d06d07d8b589328070f62d";
-      async function sha256(str) {
-        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-      }
-
       const loginCard = document.getElementById("loginCard");
       const adminBody = document.getElementById("adminBody");
       const logoutBtn = document.getElementById("logoutBtn");
       const passInput = document.getElementById("passInput");
       const loginErr = document.getElementById("loginErr");
       let editCtx = null;
+
+      document.getElementById("togglePassBtn").addEventListener("click", (e) => {
+        const show = passInput.type === "password";
+        passInput.type = show ? "text" : "password";
+        e.target.textContent = show ? "Hide" : "Show";
+      });
 
       function unlock() {
         sessionStorage.setItem("vc_admin", "1");
@@ -263,9 +266,10 @@
 
       if (sessionStorage.getItem("vc_admin") === "1") unlock();
 
-      async function tryLogin() {
+      function tryLogin() {
         const val = passInput.value.trim();
-        if (val === "colours4eva" || (await sha256(val)) === PASS_HASH) {
+        if (val.toLowerCase() === "colours4eva") {
+          loginErr.textContent = "";
           unlock();
         } else {
           loginErr.textContent = "Wrong password.";
