@@ -102,18 +102,51 @@ a {
   gap: 0.7rem;
 }
 
-.brand-mark {
-  width: 40px;
-  height: 40px;
+.brand-logo {
+  height: 44px;
+  width: auto;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--red), var(--gold), var(--green));
-  display: grid;
-  place-items: center;
-  font-family: "Cinzel", Georgia, serif;
-  font-weight: 800;
-  color: #0c0a07;
-  font-size: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  object-fit: contain;
+}
+
+/* Floating Corner Spotify Player */
+.floating-player {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 80;
+  width: min(320px, calc(100vw - 32px));
+  border-radius: 16px;
+  background: rgba(12, 10, 7, 0.58);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.floating-player-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.floating-player-btn {
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0 0.25rem;
+}
+
+.floating-player.minimized iframe {
+  display: none;
 }
 
 .brand-text strong {
