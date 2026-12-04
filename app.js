@@ -44,6 +44,26 @@ window.VC_CMS = {
       { src: "assets/epk-sheet.jpg", cap: "Official EPK Sheet" },
       { src: "assets/gleaner-feature.jpg", cap: "The Jamaica Gleaner" }
     ],
+    socialFeed: [
+      {
+        title: "Rastafest 2026 Live Highlights",
+        tag: "Video",
+        date: "2026",
+        caption: "Live conscious roots vibes on stage — stream the full performance clip right here.",
+        kind: "youtube",
+        url: "https://www.youtube.com/embed/DrdhpPWWPqo"
+      },
+      {
+        title: "The Jamaica Gleaner Feature",
+        tag: "Press",
+        date: "July 2026",
+        caption: "Standing Firm: Principles Powered by Purpose — read the full feature on conscious roots reggae and P.P.P.",
+        kind: "image",
+        url: "assets/gleaner-feature.jpg",
+        linkUrl: "https://jamaica-gleaner.com/article/news/20260720/vania-colours-standing-firm-principles-powered-purpose",
+        linkLabel: "Read Article"
+      }
+    ],
     epkBios: [
       "Vania Colours, widely celebrated as \"The ReggaeQueen,\" is a powerhouse Jamaican reggae singer, songwriter, and dynamic stage performer. Hailing from Kingston 17, Jamaica, her music pulses with the authentic heartbeat of live roots-rock reggae—carrying powerful messages of spiritual clarity, universal love, social resilience, and independent strength.",
       "Vania has shared stages with legendary reggae icons including Sizzla, Luciano, and John Holt. Rooted in faith, culture, and conscious lyricism, she continues to solidify her place as a leading global voice for Rastafarian music—captivating international audiences with fiery vocals and commanding stage presence."
@@ -81,7 +101,15 @@ window.VC_CMS = {
     return JSON.parse(JSON.stringify(this.defaults));
   },
   save(data) {
-    localStorage.setItem("vc_cms_data", JSON.stringify(data));
+    try {
+      localStorage.setItem("vc_cms_data", JSON.stringify(data));
+      return true;
+    } catch (err) {
+      if (err && (err.name === "QuotaExceededError" || err.code === 22)) {
+        throw new Error("Storage limit reached (~5 MB browser max). Please remove older large files or post videos as a YouTube link instead.");
+      }
+      throw err;
+    }
   }
 };
 
@@ -163,6 +191,53 @@ document.addEventListener("DOMContentLoaded", async () => {
           <img src="${g.src}" alt="${g.cap}" loading="lazy" />
           <div class="gallery-cap">${g.cap}</div>
         </div>`).join("");
+    }
+
+    const feedGrid = document.getElementById("socialFeedGrid");
+    if (feedGrid && cms.socialFeed) {
+      const toYtEmbed = (u) => {
+        try {
+          const p = new URL(u);
+          if (p.hostname.includes("youtu.be")) return "https://www.youtube.com/embed/" + p.pathname.slice(1).split("/")[0];
+          if (p.pathname.includes("/shorts/")) return "https://www.youtube.com/embed/" + p.pathname.split("/shorts/")[1].split("/")[0];
+          const v = p.searchParams.get("v");
+          if (v) return "https://www.youtube.com/embed/" + v;
+        } catch (_) {}
+        return u;
+      };
+      feedGrid.innerHTML = cms.socialFeed.map((post, i) => {
+        let mediaHtml = "";
+        if (post.kind === "youtube" && post.url) {
+          mediaHtml = `<div class="feed-media feed-media-16x9"><iframe src="${toYtEmbed(post.url)}" title="${post.title || "Vania Colours Video"}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>`;
+        } else if (post.kind === "video" && post.url) {
+          mediaHtml = `<div class="feed-media feed-media-16x9"><video src="${post.url}" controls playsinline preload="metadata"></video></div>`;
+        } else if (post.kind === "audio" && post.url) {
+          mediaHtml = `<div class="feed-media"><audio src="${post.url}" controls preload="metadata"></audio></div>`;
+        } else if (post.kind === "image" && post.url) {
+          mediaHtml = `<div class="feed-media" data-lightbox="${post.url}"><img src="${post.url}" alt="${post.title || "Vania Colours"}" loading="lazy" /></div>`;
+        }
+        let actionHtml = "";
+        if (post.kind === "file" && post.url) {
+          actionHtml = `<a class="btn btn-gold btn-sm" href="${post.url}" download="${post.fileName || "vania-file"}">Download ${post.fileName || "File"}</a>`;
+        } else if (post.kind === "link" && post.url) {
+          actionHtml = `<a class="btn btn-gold btn-sm" href="${post.url}" target="_blank" rel="noopener">Open Link</a>`;
+        } else if (post.linkUrl) {
+          actionHtml = `<a class="btn btn-outline btn-sm" href="${post.linkUrl}" target="_blank" rel="noopener">${post.linkLabel || "View Link"}</a>`;
+        }
+        return `
+          <article class="feed-card">
+            ${mediaHtml}
+            <div class="feed-body">
+              <div class="feed-meta">
+                <span class="tag ${i % 3 === 0 ? "tag-gold" : i % 3 === 1 ? "tag-green" : "tag-red"}">${post.tag || "Update"}</span>
+                <span>${post.date || ""}</span>
+              </div>
+              <h3>${post.title || "Update"}</h3>
+              ${post.caption ? `<p>${post.caption}</p>` : ""}
+              ${actionHtml ? `<div class="feed-actions">${actionHtml}</div>` : ""}
+            </div>
+          </article>`;
+      }).join("");
     }
 
     const bookSec = document.getElementById("bookings");

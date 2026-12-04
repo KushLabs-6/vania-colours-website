@@ -69,6 +69,7 @@
         <button class="admin-tab" data-panel="p-music">Music &amp; Links</button>
         <button class="admin-tab" data-panel="p-live">Live &amp; Tours</button>
         <button class="admin-tab" data-panel="p-gallery">Gallery</button>
+        <button class="admin-tab" data-panel="p-social">Social Feed</button>
         <button class="admin-tab" data-panel="p-epk">EPK Bio &amp; Lists</button>
         <button class="admin-tab" data-panel="p-bookings">Bookings &amp; Socials</button>
         <button class="admin-tab" data-panel="p-publish">Publish / Export</button>
@@ -171,6 +172,43 @@
           <div class="field"><label>Or Upload Image</label><input id="galFile" type="file" accept="image/*" /></div>
           <button class="btn btn-gold btn-sm" id="addGalleryBtn">Save / Add Gallery Item</button>
           <div id="adminGalleryList" style="margin-top:0.85rem;"></div>
+        </div>
+      </div>
+
+      <!-- Social Feed -->
+      <div class="panel" id="p-social">
+        <div class="admin-card">
+          <h3>Social Feed (Photos, Videos, Audio, Files &amp; Links)</h3>
+          <div style="background:rgba(244,180,26,0.1);border:1px solid rgba(244,180,26,0.35);border-radius:8px;padding:0.75rem 0.9rem;margin-bottom:0.9rem;font-size:0.85rem;line-height:1.45;">
+            <strong style="color:var(--gold-bright);">Upload Size Limit: Max 2.5 MB per file</strong> (browser storage holds ~5 MB total).
+            <br />For larger videos or HD clips, upload to <strong>YouTube</strong> (or YouTube Shorts / Unlisted) and paste the YouTube link below — it plays right on the website with <strong>no size limit</strong>!
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Post Title</label><input id="sfTitle" placeholder="e.g. Studio Vibes / Tour Drop" /></div>
+            <div class="field">
+              <label>Tag</label>
+              <select id="sfTag">
+                <option value="Update">Update</option>
+                <option value="Video">Video</option>
+                <option value="Photo">Photo</option>
+                <option value="Audio">Audio</option>
+                <option value="Link">Link</option>
+                <option value="File">File</option>
+                <option value="Press">Press</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Caption / Message</label><textarea id="sfCaption" placeholder="Write what you want fans to see..."></textarea></div>
+          <div class="grid-2">
+            <div class="field"><label>YouTube / Video / Image / Audio / External Link URL</label><input id="sfUrl" placeholder="https://www.youtube.com/watch?v=... or https://..." /></div>
+            <div class="field"><label>Or Upload Picture, Clip, Audio, or File (Max 2.5 MB)</label><input id="sfFile" type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.zip" /></div>
+          </div>
+          <div id="sfWarning" style="display:none;background:rgba(248,113,113,0.14);border:1px solid #f87171;color:#fecaca;border-radius:8px;padding:0.7rem 0.9rem;margin-bottom:0.75rem;font-size:0.84rem;line-height:1.45;"></div>
+          <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+            <button class="btn btn-gold btn-sm" id="addSocialBtn">Post to Social Feed</button>
+            <span class="status-msg" id="sfMsg"></span>
+          </div>
+          <div id="adminSocialList" style="margin-top:0.95rem;"></div>
         </div>
       </div>
 
@@ -296,7 +334,8 @@
       function toEmbed(url) {
         try {
           const u = new URL(url);
-          if (u.hostname.includes("youtu.be")) return "https://www.youtube.com/embed/" + u.pathname.slice(1);
+          if (u.hostname.includes("youtu.be")) return "https://www.youtube.com/embed/" + u.pathname.slice(1).split("/")[0];
+          if (u.pathname.includes("/shorts/")) return "https://www.youtube.com/embed/" + u.pathname.split("/shorts/")[1].split("/")[0];
           const v = u.searchParams.get("v");
           if (v) return "https://www.youtube.com/embed/" + v;
         } catch (_) {}
@@ -338,6 +377,7 @@
         document.getElementById("adminVideoList").innerHTML = listRows(d.videos, "videos", v => `<strong>${v.title}</strong><div style="font-size:0.8rem;color:var(--text-muted)">${v.type === "file" ? "Uploaded Video" : v.url}</div>`);
         document.getElementById("adminTourList").innerHTML = listRows(d.tours, "tours", t => `<strong>${t.title} (${t.tag})</strong><div style="font-size:0.8rem;color:var(--text-muted)">${t.desc}</div>`);
         document.getElementById("adminGalleryList").innerHTML = listRows(d.gallery, "gallery", g => `<strong>${g.cap}</strong><div style="font-size:0.8rem;color:var(--text-muted)">${g.src.slice(0, 60)}</div>`);
+        document.getElementById("adminSocialList").innerHTML = listRows(d.socialFeed, "socialFeed", p => `<strong>${p.title} (${p.tag || "Update"})</strong><div style="font-size:0.8rem;color:var(--text-muted)">${p.kind || "link"} · ${(p.caption || p.url || "").slice(0, 65)}</div>`);
         document.getElementById("adminEpkParaList").innerHTML = listRows(d.epkBios, "epkBios", p => `<span style="font-size:0.86rem;">${p}</span>`);
 
         const ek = document.getElementById("epkListKey").value;
@@ -372,6 +412,11 @@
         } else if (key === "gallery") {
           document.getElementById("galCap").value = item.cap;
           document.getElementById("galUrl").value = item.src;
+        } else if (key === "socialFeed") {
+          document.getElementById("sfTitle").value = item.title || "";
+          document.getElementById("sfTag").value = item.tag || "Update";
+          document.getElementById("sfCaption").value = item.caption || "";
+          document.getElementById("sfUrl").value = (item.url && !item.url.startsWith("data:")) ? item.url : "";
         } else if (key === "epkBios") {
           document.getElementById("epkParaInput").value = item;
         } else if (key === "epkDisco" || key === "epkTours" || key === "epkPhilan") {
@@ -390,8 +435,14 @@
         } else {
           d[key].unshift(item);
         }
-        window.VC_CMS.save(d);
+        try {
+          window.VC_CMS.save(d);
+        } catch (err) {
+          alert(err.message || "Storage limit reached (~5 MB max). Please use a YouTube link for videos or delete older large files.");
+          return false;
+        }
         renderAdmin();
+        return true;
       }
 
       document.getElementById("saveHeroBtn").addEventListener("click", () => {
@@ -479,6 +530,84 @@
           reader.readAsDataURL(file);
         } else if (url) {
           upsert("gallery", { src: url, cap });
+        }
+      });
+
+      const MAX_UPLOAD_BYTES = 2.5 * 1024 * 1024;
+      const sfFileEl = document.getElementById("sfFile");
+      const sfWarnEl = document.getElementById("sfWarning");
+      const sfMsgEl = document.getElementById("sfMsg");
+
+      function showSfWarn(msg) {
+        sfWarnEl.innerHTML = msg;
+        sfWarnEl.style.display = msg ? "block" : "none";
+      }
+
+      function detectUrlKind(u) {
+        const l = u.toLowerCase();
+        if (l.includes("youtube.com/") || l.includes("youtu.be/")) return "youtube";
+        if (/\.(mp4|webm|mov)(\?|$)/i.test(l)) return "video";
+        if (/\.(mp3|wav|ogg|m4a)(\?|$)/i.test(l)) return "audio";
+        if (/\.(jpg|jpeg|png|gif|webp|avif)(\?|$)/i.test(l)) return "image";
+        return "link";
+      }
+
+      sfFileEl.addEventListener("change", () => {
+        const f = sfFileEl.files[0];
+        if (!f) { showSfWarn(""); return; }
+        const mb = (f.size / (1024 * 1024)).toFixed(2);
+        if (f.size > MAX_UPLOAD_BYTES) {
+          const isVid = f.type.startsWith("video/");
+          showSfWarn(`<strong>File too large (${mb} MB).</strong> Direct upload max is <strong>2.5 MB</strong> (browser storage limit is ~5 MB).` +
+            (isVid
+              ? ` Please upload this video to <strong>YouTube</strong> (or YouTube Shorts / Unlisted) and paste the YouTube link in the URL box above — it plays right on the website with no size limit!`
+              : ` Please compress the file under 2.5 MB or host it online (Google Drive / YouTube) and paste the link above.`));
+        } else {
+          showSfWarn("");
+        }
+      });
+
+      document.getElementById("addSocialBtn").addEventListener("click", () => {
+        const title = document.getElementById("sfTitle").value.trim() || "Vania Colours Update";
+        const tag = document.getElementById("sfTag").value;
+        const caption = document.getElementById("sfCaption").value.trim();
+        const url = document.getElementById("sfUrl").value.trim();
+        const file = sfFileEl.files[0];
+        const date = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        sfMsgEl.textContent = "";
+
+        if (file) {
+          if (file.size > MAX_UPLOAD_BYTES) {
+            const mb = (file.size / (1024 * 1024)).toFixed(2);
+            showSfWarn(`<strong>Cannot upload (${mb} MB > 2.5 MB max).</strong> For videos, upload to <strong>YouTube</strong> and paste the YouTube link instead!`);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            let kind = "file";
+            if (file.type.startsWith("image/")) kind = "image";
+            else if (file.type.startsWith("video/")) kind = "video";
+            else if (file.type.startsWith("audio/")) kind = "audio";
+            if (upsert("socialFeed", { title, tag, date, caption, kind, url: reader.result, fileName: file.name })) {
+              document.getElementById("sfTitle").value = "";
+              document.getElementById("sfCaption").value = "";
+              document.getElementById("sfUrl").value = "";
+              sfFileEl.value = "";
+              showSfWarn("");
+              sfMsgEl.textContent = "Posted to Social Feed!";
+            }
+          };
+          reader.readAsDataURL(file);
+        } else {
+          const kind = url ? detectUrlKind(url) : "text";
+          const finalUrl = kind === "youtube" ? toEmbed(url) : url;
+          if (upsert("socialFeed", { title, tag, date, caption, kind, url: finalUrl })) {
+            document.getElementById("sfTitle").value = "";
+            document.getElementById("sfCaption").value = "";
+            document.getElementById("sfUrl").value = "";
+            showSfWarn("");
+            sfMsgEl.textContent = "Posted to Social Feed!";
+          }
         }
       });
 
